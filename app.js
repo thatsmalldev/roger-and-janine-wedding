@@ -136,11 +136,10 @@
 
 
     const fields = document.createElement('div');
-    fields.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-
+    fields.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
     fields.style.display = 'grid';
-    fields.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
-    fields.style.gap = '16px';
+    fields.style.gridTemplateColumns = '';
+    fields.style.gap = '';
 
     for (const [key, caption] of [
       ['first_name', 'First name'],
