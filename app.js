@@ -174,7 +174,7 @@
       fields.append(field);
     }
 
-    // Adult / Kid radio selection
+    // Adult / Kid radio selection (without heading)
     const categoryField = document.createElement('div');
     categoryField.style.gridColumn = '1 / -1';
 
@@ -206,8 +206,6 @@
 
     categoryField.append(categoryOptions);
     fields.append(categoryField);
-
-    box.append(fields);
 
     box.append(fields);
     companionsBox.append(box);
