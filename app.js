@@ -136,6 +136,7 @@
 
 
     const fields = document.createElement('div');
+    fields.className = 'grid grid-cols-2 gap-3';
 
     fields.style.display = 'grid';
     fields.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
