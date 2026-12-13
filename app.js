@@ -200,7 +200,7 @@
 
     categoryField.append(categoryLabel, categorySelect);
     fields.append(categoryField);
-    box.append(fields);
+
     companionsBox.append(box);
   }
 
