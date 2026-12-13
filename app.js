@@ -173,34 +173,8 @@
       field.append(label, control);
       fields.append(field);
     }
-    // Adult / Kid category
-    const categoryField = document.createElement('div');
-    categoryField.style.display = 'flex';
-    categoryField.style.flexDirection = 'column';
-    categoryField.style.gridColumn = '1 / -1';
 
-    const categoryLabel = document.createElement('label');
-    categoryLabel.textContent = 'Guest category';
-    categoryLabel.className =
-      'block text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2';
-
-    const categorySelect = document.createElement('select');
-    categorySelect.id = `companion-${index}-category`;
-    categorySelect.className =
-      'w-full px-4 py-3 rounded-xl bg-noir-900/80 border border-white/10 text-white text-sm focus:outline-none focus:border-gold transition-colors';
-
-    ['Adult', 'Kid'].forEach(category => {
-      const option = document.createElement('option');
-      option.value = category;
-      option.textContent = category;
-      categorySelect.append(option);
-    });
-
-    categorySelect.value = saved?.category === 'Kid' ? 'Kid' : 'Adult';
-
-    categoryField.append(categoryLabel, categorySelect);
-    fields.append(categoryField);
-
+    box.append(fields);
     companionsBox.append(box);
   }
 
@@ -323,8 +297,7 @@
             $(`companion-${i}-last_name`).value,
             status === 'attending'
           ),
-          status: status,
-          category: $(`companion-${i}-category`).value
+          status: status
         };
       });
 
