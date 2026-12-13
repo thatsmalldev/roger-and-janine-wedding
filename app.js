@@ -173,10 +173,9 @@
       field.append(label, control);
       fields.append(field);
     }
-    // Adult / Kid category
+
+    // Adult / Kid radio selection
     const categoryField = document.createElement('div');
-    categoryField.style.display = 'flex';
-    categoryField.style.flexDirection = 'column';
     categoryField.style.gridColumn = '1 / -1';
 
     const categoryLabel = document.createElement('label');
@@ -184,22 +183,37 @@
     categoryLabel.className =
       'block text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2';
 
-    const categorySelect = document.createElement('select');
-    categorySelect.id = `companion-${index}-category`;
-    categorySelect.className =
-      'w-full px-4 py-3 rounded-xl bg-noir-900/80 border border-white/10 text-white text-sm focus:outline-none focus:border-gold transition-colors';
+    const categoryOptions = document.createElement('div');
+    categoryOptions.className = 'grid grid-cols-2 gap-3';
 
     ['Adult', 'Kid'].forEach(category => {
-      const option = document.createElement('option');
-      option.value = category;
-      option.textContent = category;
-      categorySelect.append(option);
+      const optionLabel = document.createElement('label');
+      optionLabel.className = 'cursor-pointer';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `companion-${index}-category`;
+      radio.value = category;
+      radio.className = 'peer sr-only';
+      radio.checked = saved?.category
+        ? saved.category === category
+        : category === 'Adult';
+
+      const optionText = document.createElement('span');
+      optionText.className =
+        'flex items-center justify-center rounded-xl border border-white/10 px-4 py-3 text-sm text-slate-400 transition-colors peer-checked:border-gold peer-checked:bg-gold/10 peer-checked:text-gold';
+
+      optionText.textContent = category;
+
+      optionLabel.append(radio, optionText);
+      categoryOptions.append(optionLabel);
     });
 
-    categorySelect.value = saved?.category === 'Kid' ? 'Kid' : 'Adult';
-
-    categoryField.append(categoryLabel, categorySelect);
+    categoryField.append(categoryLabel, categoryOptions);
     fields.append(categoryField);
+
+    box.append(fields);
+
     box.append(fields);
     companionsBox.append(box);
   }
@@ -324,7 +338,9 @@
             status === 'attending'
           ),
           status: status,
-          category: $(`companion-${i}-category`).value
+          category: document.querySelector(
+            `input[name="companion-${i}-category"]:checked`
+          )?.value || 'Adult'
         };
       });
 
