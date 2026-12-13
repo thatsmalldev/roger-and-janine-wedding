@@ -136,10 +136,22 @@
 
 
     const fields = document.createElement('div');
-    fields.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+    fields.className = 'companion-fields';
     fields.style.display = 'grid';
-    fields.style.gridTemplateColumns = '';
-    fields.style.gap = '';
+    fields.style.gridTemplateColumns =
+      window.matchMedia('(max-width: 639px)').matches
+        ? 'minmax(0, 1fr)'
+        : 'repeat(2, minmax(0, 1fr))';
+    fields.style.gap = '16px';
+
+    const updateCompanionLayout = () => {
+      fields.style.gridTemplateColumns =
+        window.matchMedia('(max-width: 639px)').matches
+          ? 'minmax(0, 1fr)'
+          : 'repeat(2, minmax(0, 1fr))';
+    };
+
+    window.addEventListener('resize', updateCompanionLayout);
 
     for (const [key, caption] of [
       ['first_name', 'First name'],
