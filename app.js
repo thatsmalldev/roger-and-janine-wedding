@@ -178,11 +178,6 @@
     const categoryField = document.createElement('div');
     categoryField.style.gridColumn = '1 / -1';
 
-    const categoryLabel = document.createElement('label');
-    categoryLabel.textContent = 'Guest category';
-    categoryLabel.className =
-      'block text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2';
-
     const categoryOptions = document.createElement('div');
     categoryOptions.className = 'grid grid-cols-2 gap-3';
 
@@ -209,7 +204,7 @@
       categoryOptions.append(optionLabel);
     });
 
-    categoryField.append(categoryLabel, categoryOptions);
+    categoryField.append(categoryOptions);
     fields.append(categoryField);
 
     box.append(fields);
