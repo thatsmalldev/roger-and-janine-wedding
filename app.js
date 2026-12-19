@@ -498,12 +498,13 @@ updateCountdown();
    2. LIGHTBOX PHOTO GALLERY
    =================================================== */
 const galleryItems = [
-  { src: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=1200", caption: "Sunset by the Coast — Pre-Wedding Shoot" },
-  { src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&q=80&w=1200", caption: "Elegance in Motion — Pre-Wedding Shoot" },
-  { src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=1200", caption: "Under Starlit Skies — Engagement Night" },
-  { src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=1200", caption: "Quiet Moments — Coffee & Smiles" },
-  { src: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&q=80&w=1200", caption: "Looking Toward Tomorrow — Formal Portraits" },
-  { src: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&q=80&w=1200", caption: "Floral Whispers — Bouquet & Details" }
+  { src: "images/ZPF00202.jpg", caption: "" },
+  { src: "images/ZPF00243.jpg", caption: "" },
+  { src: "images/ZPF00289.jpg", caption: "" },
+  { src: "images/ZPF00392.jpg", caption: "" },
+  { src: "images/ZPF00409.jpg", caption: "" },
+  { src: "images/ZPF00453.jpg", caption: "" }
+
 ];
 
 let currentLightboxIdx = 0;

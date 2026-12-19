@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wedding Invitation QR Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body {
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+    text-align: center;
+}
+input {
+    width: 90%;
+    max-width: 450px;
+    padding: 12px;
+    margin: 10px;
+}
+button {
+    padding: 12px 20px;
+    background: #c6a66b;
+    border: none;
+    cursor: pointer;
+}
+#qrcode {
+    background: white;
+    padding: 0;
+    display: inline-block;
+    margin-top: 25px;
+    line-height: 0;
+}
+
+#qrcode canvas,
+#qrcode img {
+    display: block;
+    width: 225px;
+    height: 225px;
+}
+</style>
+</head>
+<body>
+
+<h2>Roger & Janine</h2>
+<h3>Invitation QR Generator</h3>
+
+<input
+    id="website"
+    placeholder="Your published wedding website URL" value="https://thatsmalldev.github.io/roger-and-janine-wedding/"
+>
+<br>
+
+<input
+    id="token"
+    placeholder="Guest's 64-character invitation token"
+>
+<br>
+
+<button onclick="generateQR()">GENERATE QR CODE</button>
+
+<div id="qrcode"></div>
+
+<br>
+
+<button onclick="downloadQR()">DOWNLOAD QR CODE</button>
+
+<script>
+let qr;
+
+function generateQR() {
+
+    const website = document
+        .getElementById("website")
+        .value.trim()
+        .replace(/\/+$/, "");
+
+    const token = document
+        .getElementById("token")
+        .value.trim();
+
+    if (!/^https:\/\//i.test(website)) {
+        alert("Enter your published HTTPS website URL.");
+        return;
+    }
+
+    if (!/^[a-f0-9]{32}$/i.test(token)) {
+        alert("Invalid invitation token.");
+        return;
+    }
+
+    const url = website +
+        "#invite=" +
+        encodeURIComponent(token);
+
+    const container = document.getElementById("qrcode");
+
+    container.replaceChildren();
+
+    qr = new QRCode(container, {
+        text: url,
+        width: 225,
+        height: 225,
+        correctLevel: QRCode.CorrectLevel.L
+    });
+
+}
+
+// Add 300 DPI metadata so the 225 x 225 px PNG represents
+// exactly 0.75 x 0.75 inches when placed at 300 PPI.
+function add300DpiMetadata(dataUrl) {
+    const binary = atob(dataUrl.split(",")[1]);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+
+    const crc32 = data => {
+        let crc = 0xffffffff;
+        for (const byte of data) {
+            crc ^= byte;
+            for (let k = 0; k < 8; k++) {
+                crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+            }
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+    };
+
+    const write32 = (view, offset, value) => {
+        view.setUint32(offset, value, false);
+    };
+
+    // PNG pHYs: 11,811 pixels per meter is approximately 300 DPI.
+    const chunkData = new Uint8Array(9);
+    const chunkView = new DataView(chunkData.buffer);
+    write32(chunkView, 0, 11811);
+    write32(chunkView, 4, 11811);
+    chunkData[8] = 1; // unit = meter
+
+    const type = new TextEncoder().encode("pHYs");
+    const crcInput = new Uint8Array(type.length + chunkData.length);
+    crcInput.set(type, 0);
+    crcInput.set(chunkData, type.length);
+
+    const chunk = new Uint8Array(4 + 4 + chunkData.length + 4);
+    const chunkViewOut = new DataView(chunk.buffer);
+    write32(chunkViewOut, 0, chunkData.length);
+    chunk.set(type, 4);
+    chunk.set(chunkData, 8);
+    write32(chunkViewOut, 17, crc32(crcInput));
+
+    // Insert pHYs immediately after the PNG IHDR chunk.
+    const ihdrEnd = 8 + 25;
+    const output = new Uint8Array(bytes.length + chunk.length);
+    output.set(bytes.slice(0, ihdrEnd), 0);
+    output.set(chunk, ihdrEnd);
+    output.set(bytes.slice(ihdrEnd), ihdrEnd + chunk.length);
+
+    let result = "";
+    for (let i = 0; i < output.length; i++) {
+        result += String.fromCharCode(output[i]);
+    }
+    return "data:image/png;base64," + btoa(result);
+}
+
+function downloadQR() {
+    const canvas = document.querySelector("#qrcode canvas");
+    const image = document.querySelector("#qrcode img");
+
+    if (!canvas && !image) {
+        alert("Generate a QR code first.");
+        return;
+    }
+
+    let sourceCanvas = canvas;
+
+    if (!sourceCanvas && image) {
+        sourceCanvas = document.createElement("canvas");
+        sourceCanvas.width = 225;
+        sourceCanvas.height = 225;
+
+        const context = sourceCanvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, 225, 225);
+        context.drawImage(image, 0, 0, 225, 225);
+    }
+
+    const png = add300DpiMetadata(sourceCanvas.toDataURL("image/png"));
+    const link = document.createElement("a");
+
+    link.download = "wedding-invitation-qr-0.75in-300dpi.png";
+    link.href = png;
+    link.click();
+}
+</script>
+
+</body>
+</html>
