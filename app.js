@@ -1121,6 +1121,111 @@ async function downloadQRCode(file, filename) {
 }
 
 
+/* ===================================================
+   PROPOSAL IMAGE CAROUSEL
+   =================================================== */
+
+document.querySelectorAll('.proposal-carousel').forEach(carousel => {
+  const track = carousel.querySelector('.proposal-carousel-track');
+  const slides = Array.from(track.children);
+  const prevBtn = carousel.querySelector('.proposal-prev');
+  const nextBtn = carousel.querySelector('.proposal-next');
+  const dotsContainer = carousel.parentElement.querySelector('.proposal-dots');
+
+  let currentIndex = 0;
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+
+  // Auto-slide every 5 seconds
+  const autoSlide = setInterval(() => {
+    if (currentIndex < slides.length - 1) {
+      currentIndex++;
+    } else {
+      currentIndex = 0;
+    }
+
+    updateCarousel();
+  }, 5000);
+  
+  // Create indicators
+  slides.forEach((_, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
+    dot.className = 'w-2 h-2 rounded-full bg-white/40 transition-all';
+
+
+    dot.addEventListener('click', () => {
+      currentIndex = index;
+
+      updateCarousel();
+    });
+
+    dotsContainer.appendChild(dot);
+  });
+
+  const dots = Array.from(dotsContainer.children);
+
+  function updateCarousel() {
+    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('bg-gold', index === currentIndex);
+      dot.classList.toggle('bg-white/40', index !== currentIndex);
+      dot.classList.toggle('scale-125', index === currentIndex);
+    });
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === slides.length - 1;
+
+    prevBtn.classList.toggle('opacity-30', currentIndex === 0);
+    nextBtn.classList.toggle('opacity-30', currentIndex === slides.length - 1);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      updateCarousel();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < slides.length - 1) {
+      currentIndex++;
+      updateCarousel();
+    }
+  });
+
+
+
+  // Mobile swipe support
+  track.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0].screenX;
+  }, { passive: true });
+
+  track.addEventListener('touchend', event => {
+    touchEndX = event.changedTouches[0].screenX;
+    const difference = touchStartX - touchEndX;
+
+    if (Math.abs(difference) > 50) {
+      if (difference > 0 && currentIndex < slides.length - 1) {
+        currentIndex++;
+      } else if (difference < 0 && currentIndex > 0) {
+        currentIndex--;
+      }
+
+      updateCarousel();
+    }
+  }, { passive: true });
+
+  updateCarousel();
+
+
+});
+
+
+
 // Initialize Page
 function initializePage() {
   loadGuestbook();
