@@ -1147,7 +1147,7 @@ document.querySelectorAll('.proposal-carousel').forEach(carousel => {
 
     updateCarousel();
   }, 5000);
-  
+
   // Create indicators
   slides.forEach((_, index) => {
     const dot = document.createElement('button');
@@ -1168,7 +1168,8 @@ document.querySelectorAll('.proposal-carousel').forEach(carousel => {
   const dots = Array.from(dotsContainer.children);
 
   function updateCarousel() {
-    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+    track.style.transform =
+      `translateX(-${currentIndex * (100 / slides.length)}%)`;
 
     dots.forEach((dot, index) => {
       dot.classList.toggle('bg-gold', index === currentIndex);
