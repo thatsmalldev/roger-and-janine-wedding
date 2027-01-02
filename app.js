@@ -1126,39 +1126,28 @@ async function downloadQRCode(file, filename) {
    =================================================== */
 
 document.querySelectorAll('.proposal-carousel').forEach(carousel => {
+
   const track = carousel.querySelector('.proposal-carousel-track');
   const slides = Array.from(track.children);
-  const prevBtn = carousel.querySelector('.proposal-prev');
-  const nextBtn = carousel.querySelector('.proposal-next');
   const dotsContainer = carousel.parentElement.querySelector('.proposal-dots');
+
+  if (!track || !slides.length || !dotsContainer) return;
 
   let currentIndex = 0;
   let touchStartX = 0;
-  let touchEndX = 0;
 
+  dotsContainer.innerHTML = '';
 
-  // Auto-slide every 5 seconds
-  const autoSlide = setInterval(() => {
-    if (currentIndex < slides.length - 1) {
-      currentIndex++;
-    } else {
-      currentIndex = 0;
-    }
-
-    updateCarousel();
-  }, 5000);
-
-  // Create indicators
+  // Create navigation dots
   slides.forEach((_, index) => {
     const dot = document.createElement('button');
+
     dot.type = 'button';
     dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
-    dot.className = 'w-2 h-2 rounded-full bg-white/40 transition-all';
-
+    dot.className = 'w-2 h-2 rounded-full transition-all';
 
     dot.addEventListener('click', () => {
       currentIndex = index;
-
       updateCarousel();
     });
 
@@ -1168,37 +1157,29 @@ document.querySelectorAll('.proposal-carousel').forEach(carousel => {
   const dots = Array.from(dotsContainer.children);
 
   function updateCarousel() {
-    track.style.transform =
-      `translateX(-${currentIndex * (100 / slides.length)}%)`;
 
+    // Move exactly one image width per slide
+    track.style.transform =
+      `translateX(-${currentIndex * 100}%)`;
+
+    // Highlight the active dot
     dots.forEach((dot, index) => {
       dot.classList.toggle('bg-gold', index === currentIndex);
       dot.classList.toggle('bg-white/40', index !== currentIndex);
       dot.classList.toggle('scale-125', index === currentIndex);
     });
-
-    prevBtn.disabled = currentIndex === 0;
-    nextBtn.disabled = currentIndex === slides.length - 1;
-
-    prevBtn.classList.toggle('opacity-30', currentIndex === 0);
-    nextBtn.classList.toggle('opacity-30', currentIndex === slides.length - 1);
   }
 
-  prevBtn.addEventListener('click', () => {
-    if (currentIndex > 0) {
-      currentIndex--;
-      updateCarousel();
-    }
-  });
+  // Auto-slide every 5 seconds
+const autoSlide = setInterval(() => {
+  if (currentIndex < slides.length - 1) {
+    currentIndex++;
+  } else {
+    currentIndex = 0;
+  }
 
-  nextBtn.addEventListener('click', () => {
-    if (currentIndex < slides.length - 1) {
-      currentIndex++;
-      updateCarousel();
-    }
-  });
-
-
+  updateCarousel();
+}, 5000);
 
   // Mobile swipe support
   track.addEventListener('touchstart', event => {
@@ -1206,8 +1187,8 @@ document.querySelectorAll('.proposal-carousel').forEach(carousel => {
   }, { passive: true });
 
   track.addEventListener('touchend', event => {
-    touchEndX = event.changedTouches[0].screenX;
-    const difference = touchStartX - touchEndX;
+    const difference =
+      touchStartX - event.changedTouches[0].screenX;
 
     if (Math.abs(difference) > 50) {
       if (difference > 0 && currentIndex < slides.length - 1) {
@@ -1220,8 +1201,8 @@ document.querySelectorAll('.proposal-carousel').forEach(carousel => {
     }
   }, { passive: true });
 
+  // Select first image and first dot immediately
   updateCarousel();
-
 
 });
 
